@@ -1,0 +1,21 @@
+spec:
+ area: NAV
+ number: 1000
+ version: 1
+ datatypes:
+
+    - name: OMM
+      comment: This field is from the nav gorup
+      extends: MAL::Composite
+      sfp: 1
+      fields:
+        - name: header
+          type: OMM_Header
+          nullable: false
+          comment:  my comment
+        - name: body
+          type: List<OMM_Segment>
+          nullable: false
+          comment: the body of the message
+
+    - name:
