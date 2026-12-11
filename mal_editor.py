@@ -10,7 +10,7 @@ def write_tables(data, output_path):
         autoescape=select_autoescape()
     )
     
-    template = env.get_template("datatypes.j2")
+    template = env.get_template("main.html.j2")
 
     with open(output_path, 'w') as f:
         f.write(template.render(area=data['area'], datatypes=data['datatypes']))

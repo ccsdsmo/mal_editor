@@ -1,0 +1,33 @@
+{# main.html.j2 #}
+<html>
+<head>
+    <title>{{ area }} area definitions</title>
+    <style>
+        table {
+            padding: 0;
+            border-collapse: collapse;
+            max-width: 120ch;
+        }
+        th {
+            background-color: rgb(10, 198, 255);
+            border: 1px solid black;
+            margin: 0;
+            text-align: center;
+            padding: 2px;
+        }
+        td {
+            border: 1px solid black;
+            margin: 0;
+            text-align: center;
+            padding: 2px;
+        }
+        .comment {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ area }}<h1>
+    {% include 'datatypes.html.j2' %}
+</body>
+</html>

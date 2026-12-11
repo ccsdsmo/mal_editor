@@ -1,0 +1,10 @@
+{# datatypes.html.j2 #}
+
+<h2>{{ area }} Datatypes<h1>
+
+{% for d in datatypes %}
+    <h3>{{ d.name }}</h2>
+
+    {% set datatype = d %}
+    {% include 'table_datatype.html.j2' %}
+{% endfor %}

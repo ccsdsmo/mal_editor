@@ -4,18 +4,341 @@ spec:
  version: 1
  datatypes:
 
-    - name: OMM
-      comment: This field is from the nav gorup
-      extends: MAL::Composite
-      sfp: 1
-      fields:
-        - name: header
-          type: OMM_Header
-          nullable: false
-          comment:  my comment
-        - name: body
-          type: List<OMM_Segment>
-          nullable: false
-          comment: the body of the message
+  - name: OMM
+    comment: The OMM is intended to allow replication of the data content of an existing TLE in a CCSDS standard format, but the message can also accommodate other implementations of mean elements
+    extends: MAL::Composite
+    sfp: 1
+    fields:
+      - name: header
+        type: OMM_Header
+        nullable: false
+        comment: The OMM Header.
+      - name: body
+        type: List<OMM_Segment>
+        nullable: false
+        comment: The OMM Body
 
-    - name:
+  - name: OMM_Header
+    comment: The OMM Header
+    extends: MAL::Composite
+    sfp: 2
+    fields:
+      - name: CCSDS_OMM_VERS
+        type: MAL::String
+        nullable: false
+        comment: Format version in the form of 'x.y', where 'y' is incremented for corrections and minor changes, and 'x' is incremented for major changes.
+      - name: COMMENT
+        type: MAL::String
+        nullable: true
+        comment: Comments
+      - name: CLASSIFICATION
+        type: MAL::String
+        nullable: true
+        comment: User-defined free-text message classification/caveats of this OMM. It is recommended that selected values be pre coordinated between exchanging entities by mutual agreement.
+      - name: CREATION_DATE
+        type: MAL::Time
+        nullable: false
+        comment: File creation date/time in UTC
+      - name: ORIGINATOR
+        type: MAL::Identifier
+        nullable: false
+        comment: Creating agency or operator. Select from the accepted set of values indicated in annex B, subsection B1 from the 'Abbreviation' column (when present), or the 'Name' column when an Abbreviation column is not populated. If desired organization is not listed there, follow procedures to request that originator is added to SANA registry.
+      - name: MESSAGE_ID
+        type: MAL::String
+        nullable: true
+        comment: ID that uniquely identifies a message from a given originator. The format and content of the message identifier value are at the discretion of the originator.
+
+  - name: OMM_Segment
+    comment: The OMM segment
+    extends: MAL::Composite
+    sfp: 3
+    fields:
+      - name: metadata
+        type: OMM_Metadata
+        nullable: false
+        comment: The OMM metadata.
+      - name: data
+        type: OMM_Data
+        nullable: false
+        comment: The OMM data
+
+  - name: OMM_Metadata
+    comment: The OMM Metadata
+    extends: MAL::Composite
+    sfp: 4
+    fields:
+      - name: OBJECT_NAME
+        type: MAL::Identifier
+        nullable: false
+        comment: Spacecraft name for which mean element orbit state data is provided. While there is no CCSDS based restriction on the value for this keyword, it is recommended to use names from the UN Office of Outer Space Affairs designator index (reference [3], which include Object name and international designator of the participant). If OBJECT_NAME is not listed in reference [3] or the content is either unknown or cannot be disclosed, the value should be set to UNKNOWN.
+      - name: OBJECT_ID
+        type: MAL::Identifier
+        nullable: false
+        comment: |
+          Object identifier of the object for which mean element orbit state data is provided. While there is no CCSDS-based restriction on the value for this keyword, it is recommended to use the international spacecraft designator as published in the UN Office of Outer Space Affairs designator index (reference [3]). Recommended values have the format YYYY-NNNP[P], where: YYYY = Year of launch. NNN = Three-digit serial number of launch in year YYYY (with leading zeros). P[P] = At least one capital letter for the identification of the part brought into space by the launch. If the asset is not listed in reference [3], the UN Office of Outer Space Affairs designator index format is not used, or the content is either unknown or cannot be disclosed, the value should be set to UNKNOWN.
+      - name: CENTER_NAME
+        type: MAL::Identifier
+        nullable: false
+        comment: Origin of the OMM reference frame, which shall be a natural solar system body (planets, asteroids, comets, and natural satellites), including any planet barycenter or the solar system barycenter. Natural bodies shall be selected from the accepted set of values indicated in annex B, subsection B2
+      - name: REF_FRAME
+        type: MAL::Identifier
+        nullable: false
+        comment: Reference frame in which the Keplerian element data are given. Use of values other than those in 3.2.3.3 should be documented in an ICD.
+      - name: REF_FRAME_EPOCH
+        type: MAL::Time
+        nullable: true
+        comment: Epoch of reference frame, if not intrinsic to the definition of the reference frame.
+      - name: TIME_SYSTEM
+        type: MAL::Identifier
+        nullable: false
+        comment: Time system used for Keplerian elements and covariance data. Use of values other than those in 3.2.3.2 should be documented in an ICD.
+      - name: MEAN_ELEMENT_THEORY
+        type: MAL::Identifier
+        nullable: false
+        comment: Description of the Mean Element Theory. Indicates the proper method to propagate the state.
+
+  - name: OMM_Data
+    comment: The OMM data
+    extends: MAL::Composite
+    sfp: 5
+    fields:
+      - name: meanElements
+        type: OMM_Data_MeanElements
+        nullable: true
+        comment: ""
+      - name: spacecraftParameters
+        type: OMM_Data_SpacecraftParameters
+        nullable: true
+        comment: ""
+      - name: tleParameters
+        type: OMM_Data_TLEParameters
+        nullable: true
+        comment: ""
+      - name: covarianceMatrix
+        type: OMM_Data_CovarianceMatrix
+        nullable: true
+        comment: ""
+
+  - name: OMM_Data_MeanElements
+    comment: The OMM Data Mean Elements
+    extends: MAL::Composite
+    sfp: 6
+    fields:
+      - name: COMMENT
+        type: MAL::String
+        nullable: true
+        comment: Comments
+      - name: EPOCH
+        type: MAL::Time
+        nullable: false
+        comment: Epoch of Mean Keplerian elements
+      - name: SEMI_MAJOR_AXIS
+        type: MAL::Double
+        nullable: true
+        comment: Semi-major axis in kilometers. One and only one of SEMI_MAJOR_AXIS (prefered) and MEAN_MOTION shall be set if MEAN_ELEMENT_THEORY = SGP/SGP4, the Keplerian
+      - name: MEAN_MOTION
+        type: MAL::Double
+        nullable: true
+        comment: Mean motion in revolutions per day. One and only one of SEMI_MAJOR_AXIS and MEAN_MOTION shall be set if MEAN_ELEMENT_THEORY = SGP/SGP4, the Keplerian
+      - name: ECCENTRICITY
+        type: MAL::Double
+        nullable: false
+        comment: Eccentricity
+      - name: INCLINATION
+        type: MAL::Double
+        nullable: false
+        comment: Inclination (in deg)
+      - name: RA_OF_ASC_NODE
+        type: MAL::Double
+        nullable: false
+        comment: Right ascension of ascending node (in deg)
+      - name: ARG_OF_PERICENTER
+        type: MAL::Double
+        nullable: false
+        comment: Argument of pericenter (in deg)
+      - name: MEAN_ANOMALY
+        type: MAL::Double
+        nullable: false
+        comment: Mean anomaly (in deg)
+      - name: GM
+        type: MAL::Double
+        nullable: true
+        comment: Gravitational Coefficient (Gravitational Constant × Central Mass) (in km**3/s**2)
+
+  - name: OMM_Data_SpacecraftParameters
+    comment: The OMM Data Spacecraft Parameters
+    extends: MAL::Composite
+    sfp: 7
+    fields:
+      - name: COMMENT
+        type: MAL::String
+        nullable: true
+        comment: Comments
+      - name: MASS
+        type: MAL::Double
+        nullable: true
+        comment: Speccraft Mass (in kg)
+      - name: SOLAR_RAD_AREA
+        type: MAL::Double
+        nullable: true
+        comment: Solar radiation pressure area (Ar)
+      - name: SOLAR_RAD_COEFF
+        type: MAL::Double
+        nullable: true
+        comment: Solar radiation pressure coefficient (Cr)
+      - name: DRAG_AREA
+        type: MAL::Double
+        nullable: true
+        comment: Drag Area (Ad)
+      - name: DRAG_COEFF
+        type: MAL::Double
+        nullable: true
+        comment: Drag Coefficient (Cd)
+
+  - name: OMM_Data_TLEParameters
+    comment: The OMM TLE Parameters
+    extends: MAL::Composite
+    sfp: 8
+    fields:
+      - name: COMMENT
+        type: MAL::String
+        nullable: true
+        comment: Comments
+      - name: EPHEMERIS_TYPE
+        type: MAL::Identifier
+        nullable: true
+        comment: Default value = 0
+      - name: CLASSIFICATION_TYPE
+        type: MAL::Identifier
+        nullable: true
+        comment: Default value = U
+      - name: NORAD_CAT_ID
+        type: MAL::Integer
+        nullable: true
+        comment: NORAD Catalog Number ('Satellite Number') an integer of up to nine digits. This keyword is only required if MEAN_ELEMENT_THEORY=SGP/SGP4.
+      - name: ELEMENT_SET_NO
+        type: MAL::Integer
+        nullable: true
+        comment: Element set number for the satellite. Normally incremented sequentially but may be out of sync if it is generated from a backup source. Used to distinguish different TLEs data being exchanged (i.e., MEAN_ELEMENT_THEORY = SGP/SGP4).
+      - name: REV_AT_EPOCH
+        type: MAL::Double
+        nullable: true
+        comment: Revolution Number
+      - name: BSTAR
+        type: MAL::Double
+        nullable: true
+        comment: Drag-like ballistic coefficient, required for SGP4 mean element models. Only one of BSTAR and BTERM shall be set
+      - name: BTERM
+        type: MAL::Double
+        nullable: true
+        comment: Drag-like ballistic coefficient, required for SGP4-XP mean element models. Only one of BSTAR and BTERM shall be set
+      - name: MEAN_MOTION_DOT
+        type: MAL::Double
+        nullable: true
+        comment: First Time Derivative of the Mean Motion (i.e., drag term, required when MEAN_ELEMENT_THEORY = SGP or PPT3)
+      - name: MEAN_MOTION_DDOT
+        type: MAL::Double
+        nullable: true
+        comment: Second Time Derivative of Mean Motion (i.e., drag term). (See 4.2.4.7 for important details). Only if the mean element model is SGP or PPT3
+      - name: AGOM
+        type: MAL::Double
+        nullable: true
+        comment: Solar radiation pressure coefficient. Only if the mean element model is SGP4-XP
+
+  - name: OMM_Data_CovarianceMatrix
+    comment: The OMM Data Covariance Matrix
+    extends: MAL::Composite
+    sfp: 9
+    fields:
+      - name: COMMENT
+        type: MAL::String
+        nullable: true
+        comment: Comments
+      - name: COV_REF_FRAME
+        type: MAL::Identifier
+        nullable: true
+        comment: Reference frame in which the covariance data are given. Select from the accepted set of values indicated in 3.2.4.11 or simply omit this keyword if it is the same as REF_FRAME from the metadata composite.
+      - name: CX_X
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [1,1] (in km²)
+      - name: CY_X
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [2,1] (in km²)
+      - name: CY_Y
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [2,2] (in km²)
+      - name: CZ_X
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [3,1] (in km²)
+      - name: CZ_Y
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [3,2] (in km²)
+      - name: CZ_Z
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [3,3] (in km²)
+      - name: CX_DOT_X
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [4,1] (in km²/s)
+      - name: CX_DOT_Y
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [4,2] (in km²/s)
+      - name: CX_DOT_Z
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [4,3] (in km²/s)
+      - name: CX_DOT_X_DOT
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [4,4] (in km²/s²)
+      - name: CY_DOT_X
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [5,1] (in km²/s)
+      - name: CY_DOT_Y
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [5,2] (in km²/s)
+      - name: CY_DOT_Z
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [5,3] (in km²/s)
+      - name: CY_DOT_X_DOT
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [5,4] (in km²/s²)
+      - name: CY_DOT_Y_DOT
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [5,5] (in km²/s²)
+      - name: CZ_DOT_X
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [6,1] (in km²/s)
+      - name: CZ_DOT_Y
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [6,2] (in km²/s)
+      - name: CZ_DOT_Z
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [6,3] (in km²/s)
+      - name: CZ_DOT_X_DOT
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [6,4] (in km²/s²)
+      - name: CZ_DOT_Y_DOT
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [6,5] (in km²/s²)
+      - name: CZ_DOT_Z_DOT
+        type: MAL::Double
+        nullable: false
+        comment: Covariance matrix [6,6] (in km²/s²)

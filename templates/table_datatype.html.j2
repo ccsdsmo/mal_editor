@@ -1,0 +1,31 @@
+{# table_datatype.html.j2 #}
+
+<p> {{ datatype.comment | e }}</p>
+<table>
+  <tr>
+    <th>Name</th>
+    <td colspan=3>{{ datatype.name }}</td>
+  </tr>
+  <tr>
+    <th>Extends</th>
+    <td colspan=3>{{ datatype.extends }}</td>
+  </tr>
+  <tr>
+    <th>Short Form Part</th>
+    <td colspan=3>{{ datatype.sfp }}</td>
+  </tr>
+  <tr>
+    <th>Field</th>
+    <th>Type</th>
+    <th>Nullable</th>
+    <th>Comment</th>
+  </tr>
+  {% for field in datatype.fields %}
+  <tr>
+    <td>{{ field.name }}</td>
+    <td>{{ field.type | e }}</td>
+    <td>{{ field.nullable }}</td>
+    <td class="comment">{{ field.comment | e }}</td>
+  </tr>
+  {% endfor %}
+</table>
